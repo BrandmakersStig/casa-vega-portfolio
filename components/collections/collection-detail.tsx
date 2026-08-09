@@ -1,3 +1,5 @@
+import Link from 'next/link'
+import { Film } from 'lucide-react'
 import type { Collection, PortfolioImage, SortOption } from '@/types'
 import { PhotoGrid } from './photo-grid'
 import { LayoutSwitcher } from './layout-switcher'
@@ -23,6 +25,16 @@ export function CollectionDetail({
           <p className="mt-1 text-sm text-muted-foreground">{collection.imageCount} billeder</p>
         </div>
         <div className="flex items-center gap-4">
+          {images.length > 0 && (
+            <Link
+              href={`/cinematic?collection=${collection.slug}`}
+              aria-label="Filmisk visning"
+              title="Filmisk visning"
+              className="inline-flex size-8 items-center justify-center border border-border text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
+            >
+              <Film className="size-4" />
+            </Link>
+          )}
           <SortMenu value={sort} />
           <LayoutSwitcher />
         </div>
