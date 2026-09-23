@@ -1,4 +1,5 @@
 import 'server-only'
+import { reportAiUsage } from './watchit-usage'
 
 /**
  * AI keyword/description generation via the Anthropic Messages API
@@ -70,6 +71,16 @@ export async function generateAiMetadata(imageUrl: string): Promise<AiMetadataRe
   }
 
   const data = await res.json()
+  if (data.usage) {
+    reportAiUsage({
+      model: String(data.model ?? MODEL),
+      feature: 'image-keywords',
+      input: Number(data.usage.input_tokens ?? 0),
+      cacheRead: Number(data.usage.cache_read_input_tokens ?? 0),
+      cacheWrite: Number(data.usage.cache_creation_input_tokens ?? 0),
+      output: Number(data.usage.output_tokens ?? 0),
+    })
+  }
   const text: string = data.content?.[0]?.text ?? ''
   const jsonMatch = text.match(/\{[\s\S]*\}/)
   if (!jsonMatch) throw new Error('Kunne ikke fortolke AI-svaret som JSON')
