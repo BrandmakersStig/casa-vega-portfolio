@@ -10,9 +10,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
  */
 export const FALLBACK_SESSION_COOKIE = 'portfolio_admin_session'
 
-function secret(): string {
-  return process.env.ADMIN_SESSION_SECRET ?? 'dev-only-insecure-secret-change-me'
-}
+import { sessionSecret as secret } from './session-secret'
 
 export function signFallbackSession(): string {
   return createHmac('sha256', secret()).update('admin').digest('hex')
@@ -28,7 +26,8 @@ export function verifyFallbackSession(token: string | undefined | null): boolean
 }
 
 export function checkFallbackPassword(password: string): boolean {
-  const expected = process.env.ADMIN_FALLBACK_PASSWORD ?? 'portfolio-admin'
+  const expected = process.env.ADMIN_FALLBACK_PASSWORD
+  if (!expected) return false
   const a = Buffer.from(password)
   const b = Buffer.from(expected)
   if (a.length !== b.length) return false

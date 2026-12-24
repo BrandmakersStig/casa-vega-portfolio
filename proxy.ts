@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import { isSupabaseConfigured } from '@/lib/supabase/config'
+import { isAdminUser } from '@/lib/auth/admin-users'
 import { FALLBACK_SESSION_COOKIE, verifyFallbackSession } from '@/lib/auth/fallback-session'
 
 // Next.js 16 renamed `middleware.ts` -> `proxy.ts` (export `proxy`, not
@@ -37,7 +38,7 @@ export async function proxy(req: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  if (!user) return denyOrRedirect(req, isGuardedApi)
+  if (!isAdminUser(user)) return denyOrRedirect(req, isGuardedApi)
   return response
 }
 

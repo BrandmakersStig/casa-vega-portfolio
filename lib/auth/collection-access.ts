@@ -2,9 +2,7 @@ import 'server-only'
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { cookies } from 'next/headers'
 
-function secret(): string {
-  return process.env.ADMIN_SESSION_SECRET ?? 'dev-only-insecure-secret-change-me'
-}
+import { sessionSecret as secret } from './session-secret'
 
 function sign(collectionId: string): string {
   return createHmac('sha256', secret()).update(`collection:${collectionId}`).digest('hex')
